@@ -22,10 +22,47 @@ function HomePage() {
   const filteredProducts = useMemo(() => {
     let result = [...products]
 
+    // filter by product name
     if(search.trim()){
-      
+        result = result.filter((product) =>
+          product.title.toLocaleLowerCase().includes(search.toLocaleLowerCase().trim())
+        )
     }
-  })
+
+    // filter by product category
+
+    if(category != 'all'){
+      result = result.filter((product) => product.category === category)
+    }
+
+    // sort product
+
+    switch(sortBy){
+      case 'price_low':
+        result.sort((a,b) => a.price - b.price)
+        break
+      
+      case 'price_high':
+        result.sort((a,b) => b.price -a.price)
+        break
+      
+        case 'name':
+          result.sort((a,b) => a.title.localeCompare(b.title))
+          break
+      default:
+        break
+
+    }
+
+    return result
+
+  },  [products, search, category, sortBy])
+
+  const clearFilters = () =>{
+    setSearch('')
+    setCategory('all')
+    setSortBy('default')
+  }
 
   return (
     <div>
@@ -39,11 +76,31 @@ function HomePage() {
         </p>
       </div>
 
+      {!loading && !error && (
+        <>
+        <ProductFilters
+          search={search}
+          category={category}
+          sortBy={sortBy}
+          categories={categories}
+          onSearchChange={setSearch}
+          onCategoryChange={setCategory}
+          onSortChange={setSortBy}
+          onClearFilters={clearFilters}
+
+         />
+         <div>
+          Showing {products.length} Products
+         </div>
+        </>
+      )}
       {loading && <Loader />}
 
       {error && <ErrorMessage message={error} />}
 
-      {!loading && !error && (<ProductList products={products} />) }
+       {!loading && !error && (
+        <ProductList products={filteredProducts} />
+      )}
     
     </div>
   )
